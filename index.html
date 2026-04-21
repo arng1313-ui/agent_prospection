@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clarity Systems — Agent Prospection</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #2ec4c4;
+    --teal-dark: #1a8f8f;
+    --teal-light: #e8f9f9;
+    --bg: #f0f4f8;
+    --white: #ffffff;
+    --gray: #8a9ab0;
+    --dark: #1a2535;
+    --red: #e85d5d;
+    --green: #3ec97e;
+    --shadow: 0 4px 24px rgba(0,0,0,0.08);
+    --shadow-lg: 0 12px 40px rgba(46,196,196,0.15);
+  }
+
+- { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+font-family: ‘DM Sans’, sans-serif;
+background: var(–bg);
+min-height: 100vh;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 16px;
+}
+
+.phone-frame {
+width: 100%;
+max-width: 390px;
+min-height: 100vh;
+max-height: 844px;
+background: var(–white);
+border-radius: 40px;
+box-shadow: 0 30px 80px rgba(0,0,0,0.18);
+overflow: hidden;
+display: flex;
+flex-direction: column;
+position: relative;
+}
+
+/* HEADER */
+.header {
+background: var(–white);
+padding: 20px 20px 14px;
+border-bottom: 1px solid #e8edf3;
+display: flex;
+align-items: center;
+justify-content: space-between;
+flex-shrink: 0;
+}
+
+.header-left { display: flex; align-items: center; gap: 10px; }
+
+.logo-hex {
+width: 40px; height: 40px;
+background: linear-gradient(135deg, #0d2233, #1a4a5c);
+border-radius: 10px;
+display: flex; align-items: center; justify-content: center;
+position: relative;
+overflow: hidden;
+}
+.logo-hex::before {
+content: ‘’;
+position: absolute;
+width: 24px; height: 24px;
+border: 2px solid var(–teal);
+border-radius: 4px;
+transform: rotate(30deg);
+opacity: 0.8;
+}
+.logo-hex::after {
+content: ‘◈’;
+color: var(–teal);
+font-size: 16px;
+position: relative;
+z-index: 1;
+}
+
+.logo-text {
+font-family: ‘Syne’, sans-serif;
+font-weight: 800;
+font-size: 14px;
+letter-spacing: 2px;
+color: var(–dark);
+}
+.logo-sub {
+font-size: 8px;
+letter-spacing: 3px;
+color: var(–gray);
+display: block;
+margin-top: -2px;
+}
+
+.status-badge {
+display: flex;
+align-items: center;
+gap: 6px;
+background: #f0fdf6;
+border: 1px solid #ade3c4;
+border-radius: 20px;
+padding: 5px 10px;
+font-size: 11px;
+color: var(–green);
+font-weight: 500;
+}
+.status-dot {
+width: 7px; height: 7px;
+border-radius: 50%;
+background: var(–green);
+animation: pulse-green 2s infinite;
+}
+@keyframes pulse-green {
+0%, 100% { opacity: 1; transform: scale(1); }
+50% { opacity: 0.6; transform: scale(1.3); }
+}
+
+/* CALL INFO BAR */
+.call-bar {
+background: linear-gradient(90deg, #0d2233, #1a3f52);
+padding: 10px 20px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+flex-shrink: 0;
+}
+.call-info {
+display: flex; align-items: center; gap: 8px;
+}
+.call-icon { font-size: 14px; }
+#prospect-name-display {
+font-family: ‘Syne’, sans-serif;
+font-size: 13px;
+font-weight: 600;
+color: var(–white);
+}
+.call-timer {
+font-size: 12px;
+color: var(–teal);
+font-weight: 500;
+font-family: ‘Syne’, sans-serif;
+letter-spacing: 1px;
+}
+
+/* MESSAGES AREA */
+.messages {
+flex: 1;
+overflow-y: auto;
+padding: 20px 16px;
+display: flex;
+flex-direction: column;
+gap: 12px;
+scroll-behavior: smooth;
+}
+
+.messages::-webkit-scrollbar { width: 0; }
+
+/* BUBBLE */
+.bubble {
+max-width: 88%;
+padding: 13px 16px;
+border-radius: 18px;
+font-size: 14px;
+line-height: 1.5;
+animation: slideIn 0.3s ease;
+}
+@keyframes slideIn {
+from { opacity: 0; transform: translateY(10px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
+.bubble-agent {
+background: var(–teal-light);
+color: var(–dark);
+border-bottom-left-radius: 4px;
+align-self: flex-start;
+border-left: 3px solid var(–teal);
+}
+
+.bubble-user {
+background: var(–dark);
+color: var(–white);
+border-bottom-right-radius: 4px;
+align-self: flex-end;
+}
+
+.bubble-label {
+font-size: 10px;
+font-weight: 600;
+letter-spacing: 1px;
+color: var(–teal);
+margin-bottom: 4px;
+text-transform: uppercase;
+}
+
+/* STEP LABEL */
+.step-label {
+text-align: center;
+font-size: 10px;
+letter-spacing: 2px;
+color: var(–gray);
+text-transform: uppercase;
+margin: 4px 0;
+font-weight: 500;
+}
+
+/* TYPING */
+.typing-indicator {
+display: flex; gap: 4px; align-items: center;
+padding: 13px 16px;
+background: var(–teal-light);
+border-radius: 18px;
+border-bottom-left-radius: 4px;
+border-left: 3px solid var(–teal);
+width: fit-content;
+animation: slideIn 0.3s ease;
+}
+.typing-dot {
+width: 7px; height: 7px;
+border-radius: 50%;
+background: var(–teal);
+animation: bounce 1.2s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce {
+0%, 80%, 100% { transform: translateY(0); }
+40% { transform: translateY(-6px); }
+}
+
+/* ACTIONS AREA */
+.actions-area {
+flex-shrink: 0;
+padding: 12px 16px 20px;
+background: var(–white);
+border-top: 1px solid #e8edf3;
+}
+
+.action-hint {
+font-size: 10px;
+color: var(–gray);
+text-align: center;
+margin-bottom: 10px;
+letter-spacing: 0.5px;
+}
+
+/* BUTTONS */
+.btn-group {
+display: flex;
+flex-wrap: wrap;
+gap: 8px;
+justify-content: center;
+}
+
+.btn {
+padding: 10px 18px;
+border-radius: 50px;
+border: 2px solid var(–teal);
+background: var(–white);
+color: var(–teal);
+font-family: ‘DM Sans’, sans-serif;
+font-size: 13px;
+font-weight: 500;
+cursor: pointer;
+transition: all 0.2s ease;
+white-space: nowrap;
+}
+.btn:hover { background: var(–teal); color: var(–white); }
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+background: var(–teal);
+color: var(–white);
+}
+.btn-primary:hover { background: var(–teal-dark); border-color: var(–teal-dark); }
+
+.btn-danger {
+border-color: var(–red);
+color: var(–red);
+}
+.btn-danger:hover { background: var(–red); color: var(–white); }
+
+.btn-success {
+border-color: var(–green);
+color: var(–green);
+}
+.btn-success:hover { background: var(–green); color: var(–white); }
+
+/* INPUT FIELD */
+.input-group {
+display: flex;
+gap: 8px;
+width: 100%;
+}
+
+.text-input {
+flex: 1;
+padding: 11px 14px;
+border-radius: 12px;
+border: 2px solid #e0e8f0;
+font-family: ‘DM Sans’, sans-serif;
+font-size: 13px;
+color: var(–dark);
+outline: none;
+transition: border-color 0.2s;
+background: #f8fafc;
+}
+.text-input:focus { border-color: var(–teal); background: white; }
+.text-input::placeholder { color: #b0bdc9; }
+
+.btn-send {
+padding: 11px 16px;
+background: var(–teal);
+color: white;
+border: none;
+border-radius: 12px;
+cursor: pointer;
+font-size: 16px;
+transition: all 0.2s;
+flex-shrink: 0;
+}
+.btn-send:hover { background: var(–teal-dark); }
+
+/* SUMMARY CARD */
+.summary-card {
+background: linear-gradient(135deg, #f0fdf8, #e8f9f9);
+border: 1px solid #ade3c4;
+border-radius: 16px;
+padding: 14px;
+width: 100%;
+animation: slideIn 0.3s ease;
+}
+.summary-title {
+font-family: ‘Syne’, sans-serif;
+font-size: 12px;
+font-weight: 700;
+letter-spacing: 1.5px;
+color: var(–teal-dark);
+text-transform: uppercase;
+margin-bottom: 10px;
+}
+.summary-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 5px 0;
+border-bottom: 1px solid rgba(46,196,196,0.15);
+font-size: 12px;
+}
+.summary-row:last-child { border-bottom: none; }
+.summary-key { color: var(–gray); font-weight: 500; }
+.summary-val { color: var(–dark); font-weight: 600; text-align: right; max-width: 55%; }
+
+/* WEBHOOK STATUS */
+.webhook-status {
+display: flex; align-items: center; gap: 6px;
+font-size: 10px; color: var(–gray);
+justify-content: center;
+margin-top: 8px;
+animation: slideIn 0.3s ease;
+}
+.webhook-dot {
+width: 6px; height: 6px; border-radius: 50%;
+background: var(–green);
+}
+
+/* RESET BTN */
+.reset-btn {
+position: absolute;
+top: 22px; right: 70px;
+background: none;
+border: 1px solid #e0e8f0;
+border-radius: 20px;
+padding: 4px 10px;
+font-size: 10px;
+color: var(–gray);
+cursor: pointer;
+font-family: ‘DM Sans’, sans-serif;
+display: none;
+}
+.reset-btn:hover { border-color: var(–red); color: var(–red); }
+
+/* PROGRESS BAR */
+.progress-bar {
+height: 2px;
+background: #e8edf3;
+flex-shrink: 0;
+position: relative;
+overflow: hidden;
+}
+.progress-fill {
+height: 100%;
+background: linear-gradient(90deg, var(–teal), #7edede);
+transition: width 0.5s ease;
+border-radius: 1px;
+}
+
+/* WEBHOOK CONFIG */
+.webhook-config {
+background: #f8fafc;
+border-radius: 12px;
+padding: 10px 14px;
+margin-bottom: 10px;
+border: 1px dashed #c8d5e0;
+display: none;
+}
+.webhook-config-label {
+font-size: 10px; color: var(–gray); letter-spacing: 1px;
+text-transform: uppercase; margin-bottom: 6px; font-weight: 600;
+}
+.webhook-input {
+width: 100%;
+padding: 7px 10px;
+border-radius: 8px;
+border: 1px solid #d0dce8;
+font-size: 11px;
+color: var(–dark);
+font-family: ‘DM Sans’, sans-serif;
+background: white;
+}
+.webhook-input:focus { outline: none; border-color: var(–teal); }
+
+.settings-toggle {
+text-align: center;
+font-size: 10px;
+color: var(–teal);
+cursor: pointer;
+margin-bottom: 8px;
+letter-spacing: 0.5px;
+}
+</style>
+
+</head>
+<body>
+
+<div class="phone-frame">
+
+  <div class="header">
+    <div class="header-left">
+      <div class="logo-hex"></div>
+      <div>
+        <div class="logo-text">CLARITY</div>
+        <span class="logo-sub">SYSTEMS</span>
+      </div>
+    </div>
+    <div class="status-badge">
+      <div class="status-dot"></div>
+      En appel
+    </div>
+    <button class="reset-btn" id="resetBtn" onclick="resetCall()">↺ Reset</button>
+  </div>
+
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width:5%"></div>
+  </div>
+
+  <div class="call-bar">
+    <div class="call-info">
+      <span class="call-icon">📞</span>
+      <span id="prospect-name-display">Nouveau prospect</span>
+    </div>
+    <div class="call-timer" id="callTimer">00:00</div>
+  </div>
+
+  <div class="messages" id="messages"></div>
+
+  <div class="actions-area" id="actionsArea">
+    <div class="settings-toggle" onclick="toggleWebhook()">⚙ URL Webhook Make</div>
+    <div class="webhook-config" id="webhookConfig">
+      <div class="webhook-config-label">URL Webhook Make.com</div>
+      <input type="text" class="webhook-input" id="webhookUrl" placeholder="https://hook.eu1.make.com/xxxx..." />
+    </div>
+    <div class="action-hint" id="actionHint">Réponds via les boutons ci-dessous</div>
+    <div class="btn-group" id="btnGroup"></div>
+  </div>
+
+</div>
+
+<script>
+// ──────────────────────────────────────────────
+// STATE
+// ──────────────────────────────────────────────
+const state = {
+  step: 'start',
+  data: {},
+  timerInterval: null,
+  seconds: 0
+};
+
+// ──────────────────────────────────────────────
+// TIMER
+// ──────────────────────────────────────────────
+function startTimer() {
+  state.seconds = 0;
+  clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(() => {
+    state.seconds++;
+    const m = String(Math.floor(state.seconds / 60)).padStart(2,'0');
+    const s = String(state.seconds % 60).padStart(2,'0');
+    document.getElementById('callTimer').textContent = `${m}:${s}`;
+  }, 1000);
+}
+
+// ──────────────────────────────────────────────
+// WEBHOOK
+// ──────────────────────────────────────────────
+function toggleWebhook() {
+  const el = document.getElementById('webhookConfig');
+  el.style.display = el.style.display === 'block' ? 'none' : 'block';
+}
+
+async function sendWebhook(event, payload) {
+  const url = document.getElementById('webhookUrl').value.trim();
+  if (!url) return;
+  try {
+    await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ event, timestamp: new Date().toISOString(), ...payload, crm: state.data })
+    });
+    showWebhookStatus();
+  } catch(e) { console.log('Webhook err:', e); }
+}
+
+function showWebhookStatus() {
+  const msg = document.getElementById('messages');
+  const el = document.createElement('div');
+  el.className = 'webhook-status';
+  el.innerHTML = '<div class="webhook-dot"></div> Envoyé à Make.com';
+  msg.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+// ──────────────────────────────────────────────
+// MESSAGES
+// ──────────────────────────────────────────────
+function addStepLabel(label) {
+  const msg = document.getElementById('messages');
+  const el = document.createElement('div');
+  el.className = 'step-label';
+  el.textContent = `— ${label} —`;
+  msg.appendChild(el);
+  msg.scrollTop = msg.scrollHeight;
+}
+
+function addBubble(text, type='agent', delay=0) {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      const msg = document.getElementById('messages');
+
+      // Typing animation for agent
+      if (type === 'agent') {
+        const typing = document.createElement('div');
+        typing.className = 'typing-indicator';
+        typing.id = 'typing';
+        typing.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+        msg.appendChild(typing);
+        msg.scrollTop = msg.scrollHeight;
+
+        setTimeout(() => {
+          typing.remove();
+          const bubble = document.createElement('div');
+          bubble.className = `bubble bubble-${type}`;
+          bubble.innerHTML = `<div class="bubble-label">SCRIPT</div>${text}`;
+          msg.appendChild(bubble);
+          msg.scrollTop = msg.scrollHeight;
+          resolve();
+        }, 900);
+      } else {
+        const bubble = document.createElement('div');
+        bubble.className = `bubble bubble-${type}`;
+        bubble.textContent = text;
+        msg.appendChild(bubble);
+        msg.scrollTop = msg.scrollHeight;
+        resolve();
+      }
+    }, delay);
+  });
+}
+
+// ──────────────────────────────────────────────
+// BUTTONS
+// ──────────────────────────────────────────────
+function setButtons(buttons) {
+  const group = document.getElementById('btnGroup');
+  group.innerHTML = '';
+  buttons.forEach(btn => {
+    const el = document.createElement('button');
+    el.className = `btn ${btn.class || ''}`;
+    el.textContent = btn.label;
+    el.onclick = () => btn.action();
+    group.appendChild(el);
+  });
+}
+
+function setInputField(placeholder, onSubmit) {
+  const group = document.getElementById('btnGroup');
+  group.innerHTML = `
+    <div class="input-group">
+      <input type="text" class="text-input" id="userInput" placeholder="${placeholder}" />
+      <button class="btn-send" onclick="submitInput()">→</button>
+    </div>
+  `;
+  document.getElementById('actionHint').textContent = 'Saisis la réponse du prospect';
+  window._currentSubmit = onSubmit;
+  const input = document.getElementById('userInput');
+  input.focus();
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') submitInput(); });
+}
+
+function submitInput() {
+  const val = document.getElementById('userInput')?.value?.trim();
+  if (val && window._currentSubmit) window._currentSubmit(val);
+}
+
+function setProgress(pct) {
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+// ──────────────────────────────────────────────
+// FLOW
+// ──────────────────────────────────────────────
+
+async function step_start() {
+  setProgress(5);
+  document.getElementById('actionHint').textContent = 'Commence un nouvel appel';
+  setButtons([
+    { label: '📞 Démarrer l\'appel', class: 'btn-primary', action: () => {
+      startTimer();
+      document.getElementById('resetBtn').style.display = 'block';
+      step_decrochage();
+    }}
+  ]);
+}
+
+async function step_decrochage() {
+  setProgress(10);
+  addStepLabel('Décrochage');
+  setButtons([]);
+  document.getElementById('actionHint').textContent = '...';
+
+  await addBubble('Bonjour [Prénom], c\'est Anthony de Clarity Systems. Je vous appelle car on aide les patrons du BTP à gagner du temps sur les tâches admin grâce à l\'IA. Vous avez 2 minutes ?');
+
+  setButtons([
+    { label: '✅ Oui, il écoute', class: 'btn-success', action: () => step_qualification_metier() },
+    { label: '⏰ Pas le temps maintenant', action: () => step_rappel() },
+    { label: '❌ Pas intéressé', class: 'btn-danger', action: () => step_fin_negatif() },
+    { label: '📵 Messagerie', action: () => step_messagerie() },
+  ]);
+  document.getElementById('actionHint').textContent = 'Comment il réagit ?';
+}
+
+async function step_qualification_metier() {
+  setProgress(20);
+  addStepLabel('Qualification métier');
+  await addBubble('Parfait ! Pour mieux comprendre votre situation, vous êtes dans quel corps de métier exactement ?');
+  setButtons([
+    { label: '🧱 Maçonnerie / Gros œuvre', action: () => { recordAndNext('metier','Maçonnerie/Gros œuvre'); step_qualification_taille(); }},
+    { label: '⚡ Électricité / Plomberie', action: () => { recordAndNext('metier','Électricité/Plomberie'); step_qualification_taille(); }},
+    { label: '🪟 Menuiserie / Métallerie', action: () => { recordAndNext('metier','Menuiserie/Métallerie'); step_qualification_taille(); }},
+    { label: '🏗️ Autre BTP', action: () => { recordAndNext('metier','Autre BTP'); step_qualification_taille(); }},
+  ]);
+}
+
+async function step_qualification_taille() {
+  setProgress(30);
+  addStepLabel('Taille entreprise');
+  await addBubble('Et vous êtes combien dans l\'équipe ?');
+  setButtons([
+    { label: '👤 Solo / Artisan', action: () => { recordAndNext('taille','Solo/Artisan'); step_douleur(); }},
+    { label: '👥 2 à 5 personnes', action: () => { recordAndNext('taille','2-5 pers'); step_douleur(); }},
+    { label: '👥 6 à 15 personnes', action: () => { recordAndNext('taille','6-15 pers'); step_douleur(); }},
+    { label: '🏢 +15 personnes', action: () => { recordAndNext('taille','+15 pers'); step_douleur(); }},
+  ]);
+}
+
+async function step_douleur() {
+  setProgress(40);
+  addStepLabel('Identification douleur');
+  await addBubble('D\'accord. Et concrètement, c\'est quoi la tâche qui vous prend le plus de temps en dehors du chantier ?');
+  setButtons([
+    { label: '📄 Devis / factures', action: () => { recordAndNext('douleur','Devis/factures'); step_douleur_detail(); }},
+    { label: '📅 Planification / RDV', action: () => { recordAndNext('douleur','Planning/RDV'); step_douleur_detail(); }},
+    { label: '📧 Emails / relances', action: () => { recordAndNext('douleur','Emails/relances'); step_douleur_detail(); }},
+    { label: '📋 Admin / suivi chantier', action: () => { recordAndNext('douleur','Admin/suivi chantier'); step_douleur_detail(); }},
+  ]);
+}
+
+async function step_douleur_detail() {
+  setProgress(50);
+  addStepLabel('Quantification douleur');
+  await addBubble(`Et ça vous prend combien d'heures par semaine en moyenne, cette partie-là ?`);
+  setButtons([
+    { label: '⏱ Moins d\'1h', action: () => { recordAndNext('temps_perdu','<1h/sem'); step_situation_actuelle(); }},
+    { label: '⏱ 1 à 3h', action: () => { recordAndNext('temps_perdu','1-3h/sem'); step_situation_actuelle(); }},
+    { label: '⏱ 3 à 7h', action: () => { recordAndNext('temps_perdu','3-7h/sem'); step_situation_actuelle(); }},
+    { label: '⏱ +7h', action: () => { recordAndNext('temps_perdu','+7h/sem'); step_situation_actuelle(); }},
+  ]);
+}
+
+async function step_situation_actuelle() {
+  setProgress(60);
+  addStepLabel('Situation actuelle');
+  await addBubble('Est-ce que vous utilisez déjà des outils pour gérer ça, ou c\'est encore sur papier / WhatsApp ?');
+  setButtons([
+    { label: '📱 WhatsApp / Papier', action: () => { recordAndNext('outils_actuels','WhatsApp/Papier'); step_pitch(); }},
+    { label: '💻 Logiciel type Batappli', action: () => { recordAndNext('outils_actuels','Logiciel BTP'); step_pitch(); }},
+    { label: '📊 Excel / Google Sheets', action: () => { recordAndNext('outils_actuels','Excel/Sheets'); step_pitch(); }},
+    { label: '🤷 Rien de précis', action: () => { recordAndNext('outils_actuels','Rien'); step_pitch(); }},
+  ]);
+}
+
+async function step_pitch() {
+  setProgress(70);
+  addStepLabel('Pitch solution');
+  const douleur = state.data.douleur || 'les tâches admin';
+  const temps = state.data.temps_perdu || 'plusieurs heures';
+  await addBubble(`Ce qu'on fait chez Clarity Systems, c'est automatiser exactement ça — ${douleur}. Concrètement, au lieu de vous y consacrer ${temps}, l'agent s'en occupe tout seul. Votre équipe peut se concentrer sur le chantier.`);
+
+  setButtons([
+    { label: '😮 Il est intrigué', class: 'btn-success', action: () => step_objection_check() },
+    { label: '😐 Il hésite', action: () => step_objection() },
+    { label: '❌ Pas convaincu', class: 'btn-danger', action: () => step_fin_negatif() },
+  ]);
+}
+
+async function step_objection_check() {
+  setProgress(75);
+  addStepLabel('Vérif objections');
+  await addBubble('Est-ce qu\'il y a quelque chose qui vous freine — le budget, le temps à y consacrer, ou autre chose ?');
+  setButtons([
+    { label: '💰 Question budget', action: () => step_objection_budget() },
+    { label: '🕐 Pas le temps de s\'y mettre', action: () => step_objection_temps() },
+    { label: '🤝 Déjà quelqu\'un pour ça', action: () => step_objection_concurrent() },
+    { label: '✅ Aucun frein', action: () => step_rdv() },
+  ]);
+}
+
+async function step_objection() {
+  setProgress(72);
+  addStepLabel('Gestion objection');
+  await addBubble('Qu\'est-ce qui vous fait hésiter ?');
+  setButtons([
+    { label: '💰 Le budget', action: () => step_objection_budget() },
+    { label: '🕐 Le temps', action: () => step_objection_temps() },
+    { label: '🤝 Déjà équipé', action: () => step_objection_concurrent() },
+    { label: '🤷 Pas convaincu du besoin', action: () => step_pitch_bis() },
+  ]);
+}
+
+async function step_objection_budget() {
+  setProgress(78);
+  await addBubble('C\'est normal d\'y penser. Ce qu\'on fait c\'est qu\'on commence toujours par une démo gratuite — comme ça vous voyez exactement ce que ça apporte avant de vous engager. Et la plupart de nos clients récupèrent leur investissement en moins d\'un mois sur les heures gagnées.');
+  setButtons([
+    { label: '👍 Il comprend', class: 'btn-success', action: () => step_rdv() },
+    { label: '🙅 Toujours pas', class: 'btn-danger', action: () => step_fin_negatif() },
+  ]);
+}
+
+async function step_objection_temps() {
+  setProgress(78);
+  await addBubble('Justement, c\'est fait pour ça — on s\'occupe de tout. La mise en place prend moins d\'une journée et après vous n\'avez plus rien à faire. C\'est nous qui gérons.');
+  setButtons([
+    { label: '👍 Convaincu', class: 'btn-success', action: () => step_rdv() },
+    { label: '🙅 Pas convaincu', class: 'btn-danger', action: () => step_fin_negatif() },
+  ]);
+}
+
+async function step_objection_concurrent() {
+  setProgress(78);
+  await addBubble('D\'accord, et c\'est quoi comme solution exactement ? Je vous pose la question car la plupart du temps on vient en complément, ou on fait des choses que les logiciels classiques ne font pas — comme les agents vocaux ou les devis automatiques.');
+  setButtons([
+    { label: '🤔 Il est curieux', class: 'btn-success', action: () => step_rdv() },
+    { label: '😐 Il est satisfait de ce qu\'il a', class: 'btn-danger', action: () => step_fin_negatif() },
+  ]);
+}
+
+async function step_pitch_bis() {
+  setProgress(73);
+  await addBubble('Imaginez : vous rentrez du chantier, vous dictez vocalement votre devis, et en 2 minutes il est envoyé au client. Ou un client appelle quand vous êtes occupé — l\'agent répond, le qualifie et vous fait un résumé. C\'est ça qu\'on met en place.');
+  setButtons([
+    { label: '💡 Il voit le truc !', class: 'btn-success', action: () => step_rdv() },
+    { label: '❌ Pas convaincu', class: 'btn-danger', action: () => step_fin_negatif() },
+  ]);
+}
+
+async function step_rdv() {
+  setProgress(88);
+  addStepLabel('Prise de RDV');
+  await addBubble('Super ! Ce que je vous propose c\'est qu\'on se fasse une démo de 20 minutes — je vous montre exactement ce qu\'on peut automatiser chez vous. Vous préférez plutôt en début ou fin de semaine ?');
+
+  setButtons([
+    { label: '📅 Début de semaine', action: () => step_rdv_creneaux('debut') },
+    { label: '📅 Fin de semaine', action: () => step_rdv_creneaux('fin') },
+    { label: '📅 Il propose une date', action: () => step_rdv_date_libre() },
+  ]);
+}
+
+async function step_rdv_creneaux(periode) {
+  setProgress(90);
+  const creneaux = periode === 'debut'
+    ? ['Lundi matin', 'Lundi après-midi', 'Mardi matin', 'Mardi après-midi']
+    : ['Jeudi matin', 'Jeudi après-midi', 'Vendredi matin', 'Vendredi après-midi'];
+
+  await addBubble('Et plutôt le matin ou l\'après-midi ?');
+  setButtons(creneaux.map(c => ({
+    label: c,
+    action: () => { recordAndNext('rdv_creneau', c); step_coordonnees(); }
+  })));
+}
+
+async function step_rdv_date_libre() {
+  setProgress(90);
+  await addBubble('Parfait, je note. C\'est pour quel jour et à quelle heure ?');
+  setInputField('Ex: Jeudi 25 avril à 10h...', val => {
+    recordAndNext('rdv_creneau', val);
+    step_coordonnees();
+  });
+}
+
+async function step_coordonnees() {
+  setProgress(93);
+  addStepLabel('Coordonnées');
+  await addBubble('Parfait ! Je vous envoie un lien de confirmation. C\'est quoi votre prénom et votre email ?');
+  setInputField('Prénom Nom — email@exemple.com', val => {
+    recordAndNext('contact', val);
+    // Try to extract name
+    const parts = val.split(/[\s—\-]/);
+    if (parts[0]) {
+      state.data.prenom = parts[0];
+      document.getElementById('prospect-name-display').textContent = parts[0];
+    }
+    step_confirmation();
+  });
+}
+
+async function step_confirmation() {
+  setProgress(97);
+  addStepLabel('Clôture');
+  const rdv = state.data.rdv_creneau || 'à définir';
+  await addBubble(`Parfait ${state.data.prenom || ''} ! Je vous envoie le lien de confirmation. On se retrouve ${rdv} pour la démo. Si vous avez une question entre-temps, vous pouvez me joindre directement. Belle journée !`);
+
+  sendWebhook('rdv_pris', { statut: 'RDV_PRIS' });
+  state.data.statut = 'RDV_PRIS';
+
+  setProgress(100);
+  setTimeout(() => showSummary(), 600);
+}
+
+async function step_rappel() {
+  setProgress(15);
+  addStepLabel('Rappel');
+  await addBubble('Pas de souci ! Je vous rappelle quand ? Quel est le meilleur créneau pour vous ?');
+  setInputField('Ex: Demain à 14h...', val => {
+    recordAndNext('rappel_creneau', val);
+    state.data.statut = 'A_RAPPELER';
+    sendWebhook('rappel_planifie', { statut: 'A_RAPPELER' });
+    addBubble(`Noté ! Je vous rappelle ${val}. Bonne journée.`).then(() => showSummary());
+    setButtons([]);
+  });
+}
+
+async function step_messagerie() {
+  setProgress(5);
+  addStepLabel('Messagerie');
+  await addBubble('Je lui laisse un message vocal. Rappeler dans quelques jours.');
+  state.data.statut = 'MESSAGERIE';
+  sendWebhook('messagerie', { statut: 'MESSAGERIE' });
+  setButtons([{ label: '↺ Nouvel appel', class: 'btn-primary', action: resetCall }]);
+  showSummary();
+}
+
+async function step_fin_negatif() {
+  setProgress(100);
+  addStepLabel('Fin');
+  await addBubble('Très bien, je comprends. Je ne vous dérange plus. Si jamais vous changez d\'avis, vous savez où me trouver. Bonne journée !');
+  state.data.statut = 'PAS_INTERESSE';
+  sendWebhook('appel_termine', { statut: 'PAS_INTERESSE' });
+  setButtons([{ label: '↺ Nouvel appel', class: 'btn-primary', action: resetCall }]);
+  showSummary();
+}
+
+// ──────────────────────────────────────────────
+// HELPERS
+// ──────────────────────────────────────────────
+function recordAndNext(key, value) {
+  state.data[key] = value;
+  addBubble(value, 'user');
+  sendWebhook(`etape_${key}`, { [key]: value });
+  document.getElementById('actionHint').textContent = 'Réponds via les boutons ci-dessous';
+}
+
+function showSummary() {
+  clearInterval(state.timerInterval);
+  const msg = document.getElementById('messages');
+  const card = document.createElement('div');
+  card.className = 'summary-card';
+  const rows = [
+    ['Statut', state.data.statut || '—'],
+    ['Métier', state.data.metier || '—'],
+    ['Taille', state.data.taille || '—'],
+    ['Douleur', state.data.douleur || '—'],
+    ['Temps perdu', state.data.temps_perdu || '—'],
+    ['Outils actuels', state.data.outils_actuels || '—'],
+    ['RDV', state.data.rdv_creneau || '—'],
+    ['Contact', state.data.contact || '—'],
+    ['Durée appel', document.getElementById('callTimer').textContent],
+  ].filter(r => r[1] !== '—');
+
+  card.innerHTML = `<div class="summary-title">📋 Résumé appel</div>` +
+    rows.map(([k,v]) => `<div class="summary-row"><span class="summary-key">${k}</span><span class="summary-val">${v}</span></div>`).join('');
+
+  msg.appendChild(card);
+  msg.scrollTop = msg.scrollHeight;
+
+  // Final send summary
+  sendWebhook('resume_final', { resume: state.data });
+
+  setButtons([{ label: '↺ Nouvel appel', class: 'btn-primary', action: resetCall }]);
+  document.getElementById('actionHint').textContent = 'Appel terminé';
+}
+
+function resetCall() {
+  clearInterval(state.timerInterval);
+  state.data = {};
+  state.seconds = 0;
+  document.getElementById('callTimer').textContent = '00:00';
+  document.getElementById('messages').innerHTML = '';
+  document.getElementById('prospect-name-display').textContent = 'Nouveau prospect';
+  document.getElementById('progressFill').style.width = '5%';
+  document.getElementById('resetBtn').style.display = 'none';
+  step_start();
+}
+
+// ──────────────────────────────────────────────
+// INIT
+// ──────────────────────────────────────────────
+step_start();
+</script>
+
+</body>
+</html>
