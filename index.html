@@ -64,7 +64,7 @@ flex-shrink: 0;
 gap: 10px;
 }
 .header-logo { display: flex; align-items: center; gap: 10px; }
-.logo-img { height: 56px; width: auto; object-fit: contain; max-width: 180px; }
+.logo-img { height: 60px; width: auto; object-fit: contain; max-width: 200px; background: transparent; mix-blend-mode: multiply; }
 .header-right { display: flex; align-items: center; gap: 8px; }
 .status-pill {
 display: flex; align-items: center; gap: 5px;
@@ -267,9 +267,10 @@ outline: none; transition: border-color .2s; background: #f8fafc;
 .text-input:focus { border-color: var(–teal); background: white; }
 .text-input::placeholder { color: #b0bdc9; }
 .btn-send {
-padding: 11px 15px; background: var(–teal); color: white;
+padding: 11px 15px; background: #2ec4c4 !important; color: #fff !important;
 border: none; border-radius: 12px; cursor: pointer; font-size: 17px;
 transition: all .2s; flex-shrink: 0;
+opacity: 1 !important;
 }
 .btn-send:hover { background: var(–teal-dark); }
 
@@ -307,16 +308,17 @@ width: 100%;
 .field-input::placeholder { color: #c0cdd8; }
 .btn-start-call {
 padding: 15px;
-background: linear-gradient(135deg, var(–teal), var(–teal-dark));
-color: white;
+background: linear-gradient(135deg, #2ec4c4, #1a9090) !important;
+color: #fff !important;
 border: none; border-radius: 14px;
 font-family: ‘Syne’, sans-serif;
-font-size: 15px; font-weight: 700;
+font-size: 16px; font-weight: 700;
 letter-spacing: 1px;
 cursor: pointer;
 transition: all .2s;
-box-shadow: var(–shadow-teal);
+box-shadow: 0 8px 32px rgba(46,196,196,0.35);
 margin-top: 4px;
+opacity: 1 !important;
 }
 .btn-start-call:hover { transform: translateY(-1px); box-shadow: 0 12px 40px rgba(46,196,196,0.3); }
 .btn-start-call:active { transform: scale(.98); }
@@ -627,6 +629,25 @@ function step_precall() {
         <input id="f_tel" class="field-input" type="tel" placeholder="06 00 00 00 00" autocomplete="off"/>
       </div>
       <div class="field-group">
+        <div class="field-label">Métier</div>
+        <select id="f_metier" class="field-input" style="cursor:pointer">
+          <option value="">— Sélectionne —</option>
+          <option value="MAÇONNERIE">🧱 Maçonnerie</option>
+          <option value="GROS_OEUVRE">🏗️ Gros œuvre</option>
+          <option value="ELECTRICITE">⚡ Électricité</option>
+          <option value="PLOMBERIE">🔧 Plomberie</option>
+          <option value="MENUISERIE">🪟 Menuiserie</option>
+          <option value="METALLERIE">⚙️ Métallerie</option>
+          <option value="PEINTURE">🎨 Peinture</option>
+          <option value="REVETEMENT">🪣 Revêtement</option>
+          <option value="COUVERTURE">🏠 Couverture</option>
+          <option value="CHARPENTE">🌲 Charpente</option>
+          <option value="CARRELAGE">🟫 Carrelage</option>
+          <option value="ISOLATION">🧱 Isolation</option>
+          <option value="AUTRE">✏️ Autre</option>
+        </select>
+      </div>
+      <div class="field-group">
         <div class="field-label">Source (optionnel)</div>
         <input id="f_source" class="field-input" type="text" placeholder="LinkedIn, cold call, référence..." autocomplete="off"/>
       </div>
@@ -635,7 +656,7 @@ function step_precall() {
         🔑 Session ID : <span>${sid}</span>
       </div>
 
-      <button class="btn-start-call" onclick="startCall()">📞 Lancer l'appel</button>
+      <button class="btn-start-call" onclick="startCall()">📞 &nbsp;Lancer l'appel</button>
     </div>`;
 
   document.getElementById('btnGroup').innerHTML = '';
@@ -654,8 +675,9 @@ function startCall() {
   const societe = document.getElementById('f_societe')?.value?.trim() || '—';
   const tel = document.getElementById('f_tel')?.value?.trim() || '—';
   const source = document.getElementById('f_source')?.value?.trim() || '—';
+  const metier = document.getElementById('f_metier')?.value || '';
 
-  S.data = { nom, societe, tel, source, session_id: S.sessionId };
+  S.data = { nom, societe, tel, source, metier, session_id: S.sessionId };
 
   // Session bar
   document.getElementById('barProspect').textContent = nom;
@@ -751,6 +773,7 @@ async function step_question_douleur() {
 // 2. QUALIFICATION MÉTIER
 // ─────────────────────────────
 async function step_qualification_metier() {
+  if (S.data.metier) { step_taille(); return; }
   setProgress(28);
   addLabel('Qualification');
   await addBubble(`Et vous êtes dans quel corps de métier exactement ?`, 'agent', true);
